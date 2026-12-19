@@ -19,9 +19,32 @@ def simple_generate(
     sampler: Callable[[mx.array], mx.array] | None,
     max_tokens: int = 256,
 ) -> None:
+    toks=mx.array(tokenizer.encode(prompt,add_special_tokens=False))
+    assert toks is not None and toks.size!=0
     def _step(model, y):
+        y=y.reshape(1,y.shape[0])
+        logits=model(y)
+        logits = logits[:, -1, :]#1XVocab
+        c=mx.max(logits,axis=-1,keepdims=True)
+        lse=c+mx.log(mx.sum(mx.exp(logits-c),axis=-1,keepdims=True))
+        #probs=mx.exp(logits-lse)
+        if sampler is None: 
+            return (logits-lse).argmax(axis=-1)
+        return sampler(logits-lse)
         pass
-
+    detokenizer=tokenizer.detokenizer
+    detokenizer.reset()
+    while(max_tokens>0):
+        token=_step(model,toks)
+        toks=mx.concatenate([toks,token])
+        if token.item() == tokenizer.eos_token_id:
+            break
+        max_tokens-=1
+        detokenizer.add_token(token.item())
+        print(detokenizer.last_segment, end="", flush=True)
+    detokenizer.finalize()
+    print(detokenizer.last_segment, end="", flush=True)
+    return None
 
 def simple_generate_with_kv_cache(
     model: Qwen3ModelWeek2,
