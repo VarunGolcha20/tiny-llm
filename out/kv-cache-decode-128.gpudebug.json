@@ -1,0 +1,74 @@
+{
+  "artifact_kind": "week2-gpudebug-reduction",
+  "checkpoint": "kv-cache",
+  "gpudebug": {
+    "commands": {
+      "available": false,
+      "reason": "no commands stream was supplied or it contained no JSON object"
+    },
+    "counter_fields": {
+      "gpu_duration": {
+        "available": false,
+        "reason": "gpudebug emitted no gpu_duration counter"
+      },
+      "memory_bandwidth": {
+        "available": false,
+        "reason": "gpudebug emitted no memory_bandwidth counter"
+      },
+      "occupancy": {
+        "available": false,
+        "reason": "gpudebug emitted no occupancy counter"
+      },
+      "threadgroup_memory": {
+        "available": false,
+        "reason": "gpudebug emitted no threadgroup_memory counter"
+      }
+    },
+    "counters": {
+      "available": false,
+      "reason": "gpudebug emitted no counter tree"
+    },
+    "profile_objects": 1,
+    "shader_ranking": {
+      "available": false,
+      "reason": "gpudebug emitted no shader-ranking tree"
+    },
+    "timeline": {
+      "available": false,
+      "reason": "gpudebug emitted no timeline tree"
+    }
+  },
+  "model": {
+    "requested": "qwen3-0.6b",
+    "resolved": "Qwen/Qwen3-0.6B-MLX-4bit"
+  },
+  "phase": "decode",
+  "schema_version": 1,
+  "solution": "tiny_llm",
+  "source": {
+    "commit": "863b08e95c699a7a6b14477e228048504d2a3bed",
+    "tracked_dirty": true,
+    "tree": "3fc50016d273cf9d433165cafb6fa479d227bcd7"
+  },
+  "trace_package": {
+    "basename": "kv-cache-decode-128.gputrace",
+    "bytes": 2566585091,
+    "files": 1111,
+    "manifest_sha256": "4a17f6adfc0f9e9de55d45937e018f5f8411edf0dead03c846e3ed2525814646"
+  },
+  "workload": {
+    "cache_capacity": null,
+    "captured_region": "one-synchronized-forward",
+    "checkpoint": "kv-cache",
+    "output_tokens": 1,
+    "phase": "decode",
+    "prefill_logits": "last",
+    "prefix_preparation": "outside-capture-last-row-logits",
+    "prompt_rule": "synthetic-token-ids",
+    "request_bound": 128,
+    "seed": 0,
+    "tokens": 128,
+    "warmup": 1
+  },
+  "workload_id": "bd8bd0e18140e25f5df00e71928c68b274d7416b1e7a91368187984c957540ca"
+}

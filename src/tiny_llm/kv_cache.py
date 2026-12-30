@@ -31,6 +31,7 @@ class TinyKvCache(ABC):
             uses the sequence length and mask to construct a dense batch.
         """
 
+
     def release(self):
         pass
 
@@ -105,10 +106,12 @@ class TinyKvFullCache(TinyKvCache):
     @property
     def allocated_capacity(self) -> int:
         """Number of allocated slots; distinct from the optional hard bound."""
+        return 0 if self.key_values is None else self.key_values[0].shape[2]
         pass
 
     def _logical_key_values(self) -> tuple[mx.array, mx.array]:
         """Return only initialized tokens, never the unused physical tail."""
+        return self.key_values[0][:,:,:self.offset,:], self.key_values[1][:,:,:self.offset,:]
         pass
 
     def update_and_fetch(
@@ -118,6 +121,32 @@ class TinyKvFullCache(TinyKvCache):
         mask_length: int | None = None,
         mask: mx.array | str | None = None,
     ) -> tuple[mx.array, mx.array, int, Optional[mx.array]]:
+        length=key.shape[2]
+        end=self.offset+length
+        if(self.capacity is not None and end>self.capacity):
+            raise ValueError(f"capacity {self.capacity} exceeded")
+        curr_capacity=self.allocated_capacity
+        if(end>curr_capacity):
+            new_cap = (end + self.growth_step - 1) // self.growth_step
+            slots = new_cap * self.growth_step
+            if self.capacity is not None: slots = min(slots, self.capacity)
+            new_storage = (
+                mx.zeros((key.shape[0], key.shape[1], slots, key.shape[3]), dtype=key.dtype),
+                mx.zeros((value.shape[0], value.shape[1], slots, value.shape[3]), dtype=value.dtype)
+            )
+            if self.key_values is not None and self.offset > 0:
+                new_storage[0][:,:,:self.offset,:] = self.key_values[0][:,:,:self.offset,:]
+                new_storage[1][:,:,:self.offset,:] = self.key_values[1][:,:,:self.offset,:]
+                copied = 2 * self.key_values[0][:,:,:self.offset,:].nbytes   # K + V prefix
+                self.logical_copy_bytes += copied
+                self.physical_growth_copy_bytes += copied
+                self.growth_copy_bytes += copied
+            self.key_values=new_storage
+        self.key_values[0][:,:,self.offset:end,:] = key
+        self.key_values[1][:,:,self.offset:end,:] = value
+        self.slice_write_bytes += key.nbytes + value.nbytes
+        self.offset=end
+        return (*self._logical_key_values(), self.offset, mask)
         pass
 
     def materialize(self):
@@ -125,7 +154,10 @@ class TinyKvFullCache(TinyKvCache):
 
     def reset(self):
         """Reset logical length while retaining the allocated chunks."""
+        self.offset=0
         pass
 
     def rewind(self, n: int):
+        if type(n) is not int or n < 0 or n > self.offset: raise ValueError(f"invalid rewind {n}")
+        self.offset-=n
         pass

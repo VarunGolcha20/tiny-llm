@@ -53,8 +53,41 @@ def simple_generate_with_kv_cache(
     max_tokens: int = 256,
     use_bounded_kv_capacity: bool | None = None,
 ) -> str:
+    toks=mx.array(tokenizer.encode(prompt,add_special_tokens=False))
+    assert toks is not None and toks.size!=0
+    kv_cache=model.create_kv_cache()
     def _step(model, y, offset, kv_cache):
-        pass
+        y=y.reshape(1,y.shape[0])
+        logits=model(y,offset,kv_cache)
+        logits = logits[:, -1, :]#1XVocab
+        c=mx.max(logits,axis=-1,keepdims=True)
+        lse=c+mx.log(mx.sum(mx.exp(logits-c),axis=-1,keepdims=True))
+        #probs=mx.exp(logits-lse)
+        # if sampler is None: 
+        return (logits-lse).argmax(axis=-1)
+        # return sampler(logits-lse)
+    detokenizer=tokenizer.detokenizer
+    detokenizer.reset()
+    token=None
+    offset=len(toks)
+    try:
+        while(max_tokens>0):
+            if(token is None):
+                token=_step(model,toks,0,kv_cache)
+            else:
+                token=_step(model,token,offset,kv_cache)
+                offset+=1
+            #toks=mx.concatenate([toks,token])
+            if token.item() == tokenizer.eos_token_id:
+                break
+            max_tokens-=1
+            detokenizer.add_token(token.item())
+            print(detokenizer.last_segment, end="", flush=True)
+    finally:
+        _release_kv_cache(kv_cache)
+    detokenizer.finalize()
+    print(detokenizer.last_segment, end="", flush=True)
+    return detokenizer.text
 
 
 def speculative_generate(

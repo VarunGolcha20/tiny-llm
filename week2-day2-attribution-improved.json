@@ -1,0 +1,252 @@
+{
+  "schema_version": 3,
+  "profile_kind": "public-operator-replay",
+  "source": {
+    "commit": "863b08e95c699a7a6b14477e228048504d2a3bed",
+    "tree": "3fc50016d273cf9d433165cafb6fa479d227bcd7",
+    "tracked_dirty": true
+  },
+  "solution": "tiny_llm",
+  "model": "Qwen/Qwen3-0.6B-MLX-4bit",
+  "software": {
+    "mlx": "0.32.4",
+    "mlx_lm": "0.32.2",
+    "python": "3.14.10"
+  },
+  "host": {
+    "machine": "arm64",
+    "platform": "macOS-27.3.1-arm64-arm-64bit-Mach-O",
+    "device": {
+      "device_name": "Apple M6",
+      "max_recommended_working_set_size": 12713115648,
+      "memory_size": 17179869184,
+      "architecture": "applegpu_g18g",
+      "max_buffer_length": 9534832640,
+      "resource_limit": 499000
+    }
+  },
+  "warmup": 4,
+  "iterations": 12,
+  "profiles": [
+    {
+      "schema_version": 3,
+      "profile_kind": "public-operator-replay",
+      "checkpoint": "kv-cache",
+      "workload": {
+        "model": "Qwen/Qwen3-0.6B-MLX-4bit",
+        "phase": "decode",
+        "tokens": 128,
+        "query_length": 1,
+        "position_offset": 127,
+        "request_bound": 128,
+        "prompt_rule": "seed-0-independent-operands-and-zero-token-ids",
+        "fixture_seed": 0,
+        "prefill_logits": "last",
+        "warmup": 4,
+        "iterations": 12,
+        "profile_kind": "public-operator-replay",
+        "adapter_version": 3,
+        "rope_offset_preparation": "once-per-pointwise-sample-inside-timing"
+      },
+      "workload_id": "c77028b688bd58f2761ce80c9c17ddbea90fbef76738704af348d569c4064ebb",
+      "coverage": {
+        "complete": true
+      },
+      "shape": {
+        "layers": 28,
+        "hidden": 1024,
+        "intermediate": 3072,
+        "heads": 16,
+        "kv_heads": 8,
+        "head_dim": 128,
+        "vocab": 151936,
+        "dtype": "bfloat16"
+      },
+      "effective_features": {
+        "bounded_kv_capacity": false,
+        "quantized_weights": false,
+        "fast_rms_norm": false,
+        "fast_rope": false,
+        "fast_swiglu": false,
+        "simdgroup_matvec": false,
+        "simdgroup_matmul": false,
+        "tiled_prefill_attention": false
+      },
+      "cache": {
+        "before_offset": 127,
+        "after_offset": 128,
+        "capacity": null,
+        "request_bound": 128,
+        "first_update_from_empty": false,
+        "counter_kind": "nominal-python-accounting",
+        "counter_deltas": {
+          "logical_copy_bytes": 0,
+          "physical_growth_copy_bytes": 0,
+          "slice_write_bytes": 114688,
+          "growth_copy_bytes": 0
+        }
+      },
+      "replay_total_us": 14017.04250019975,
+      "share_denominator": "sum-of-synchronized-public-group-medians",
+      "rope_offset_preparation": "once-per-pointwise-sample-inside-timing",
+      "categories": [
+        {
+          "name": "projections",
+          "median_us": 8894.417002011323,
+          "share": 0.6345430572736419
+        },
+        {
+          "name": "attention",
+          "median_us": 703.4584996290505,
+          "share": 0.05018594326292625
+        },
+        {
+          "name": "normalization, position, and activation",
+          "median_us": 4145.041999436216,
+          "share": 0.2957144489914436
+        },
+        {
+          "name": "KV cache update",
+          "median_us": 274.1249991231598,
+          "share": 0.01955655047198818
+        }
+      ],
+      "source": {
+        "commit": "863b08e95c699a7a6b14477e228048504d2a3bed",
+        "tree": "3fc50016d273cf9d433165cafb6fa479d227bcd7",
+        "tracked_dirty": true
+      },
+      "solution": "tiny_llm",
+      "model": "Qwen/Qwen3-0.6B-MLX-4bit",
+      "software": {
+        "mlx": "0.32.4",
+        "mlx_lm": "0.32.2",
+        "python": "3.14.10"
+      },
+      "host": {
+        "machine": "arm64",
+        "platform": "macOS-27.3.1-arm64-arm-64bit-Mach-O",
+        "device": {
+          "device_name": "Apple M6",
+          "max_recommended_working_set_size": 12713115648,
+          "memory_size": 17179869184,
+          "architecture": "applegpu_g18g",
+          "max_buffer_length": 9534832640,
+          "resource_limit": 499000
+        }
+      },
+      "warmup": 4,
+      "iterations": 12
+    },
+    {
+      "schema_version": 3,
+      "profile_kind": "public-operator-replay",
+      "checkpoint": "packed-weights",
+      "workload": {
+        "model": "Qwen/Qwen3-0.6B-MLX-4bit",
+        "phase": "decode",
+        "tokens": 128,
+        "query_length": 1,
+        "position_offset": 127,
+        "request_bound": 128,
+        "prompt_rule": "seed-0-independent-operands-and-zero-token-ids",
+        "fixture_seed": 0,
+        "prefill_logits": "last",
+        "warmup": 4,
+        "iterations": 12,
+        "profile_kind": "public-operator-replay",
+        "adapter_version": 3,
+        "rope_offset_preparation": "once-per-pointwise-sample-inside-timing"
+      },
+      "workload_id": "c77028b688bd58f2761ce80c9c17ddbea90fbef76738704af348d569c4064ebb",
+      "coverage": {
+        "complete": true
+      },
+      "shape": {
+        "layers": 28,
+        "hidden": 1024,
+        "intermediate": 3072,
+        "heads": 16,
+        "kv_heads": 8,
+        "head_dim": 128,
+        "vocab": 151936,
+        "dtype": "bfloat16"
+      },
+      "effective_features": {
+        "bounded_kv_capacity": false,
+        "quantized_weights": true,
+        "fast_rms_norm": false,
+        "fast_rope": false,
+        "fast_swiglu": false,
+        "simdgroup_matvec": false,
+        "simdgroup_matmul": false,
+        "tiled_prefill_attention": false
+      },
+      "cache": {
+        "before_offset": 127,
+        "after_offset": 128,
+        "capacity": null,
+        "request_bound": 128,
+        "first_update_from_empty": false,
+        "counter_kind": "nominal-python-accounting",
+        "counter_deltas": {
+          "logical_copy_bytes": 0,
+          "physical_growth_copy_bytes": 0,
+          "slice_write_bytes": 114688,
+          "growth_copy_bytes": 0
+        }
+      },
+      "replay_total_us": 8510.354506142903,
+      "share_denominator": "sum-of-synchronized-public-group-medians",
+      "rope_offset_preparation": "once-per-pointwise-sample-inside-timing",
+      "categories": [
+        {
+          "name": "projections",
+          "median_us": 3464.3125036382116,
+          "share": 0.40707029315143317
+        },
+        {
+          "name": "attention",
+          "median_us": 687.9379980091471,
+          "share": 0.08083541026552807
+        },
+        {
+          "name": "normalization, position, and activation",
+          "median_us": 4086.166500201216,
+          "share": 0.4801405743147079
+        },
+        {
+          "name": "KV cache update",
+          "median_us": 271.9375042943284,
+          "share": 0.03195372226833086
+        }
+      ],
+      "source": {
+        "commit": "863b08e95c699a7a6b14477e228048504d2a3bed",
+        "tree": "3fc50016d273cf9d433165cafb6fa479d227bcd7",
+        "tracked_dirty": true
+      },
+      "solution": "tiny_llm",
+      "model": "Qwen/Qwen3-0.6B-MLX-4bit",
+      "software": {
+        "mlx": "0.32.4",
+        "mlx_lm": "0.32.2",
+        "python": "3.14.10"
+      },
+      "host": {
+        "machine": "arm64",
+        "platform": "macOS-27.3.1-arm64-arm-64bit-Mach-O",
+        "device": {
+          "device_name": "Apple M6",
+          "max_recommended_working_set_size": 12713115648,
+          "memory_size": 17179869184,
+          "architecture": "applegpu_g18g",
+          "max_buffer_length": 9534832640,
+          "resource_limit": 499000
+        }
+      },
+      "warmup": 4,
+      "iterations": 12
+    }
+  ]
+}

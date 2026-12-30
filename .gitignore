@@ -178,3 +178,12 @@ cython_debug/
 
 *.dylib
 *.metallib
+
+# Week 2 GPU captures and profiler output: large, machine-specific, regenerable
+# (capture-week2 / gpudebug / reduce-week2-gpudebug). The small capture metadata,
+# manifest and reduced JSON in out/ and the week2-day*-*.json benchmark results stay tracked.
+*.gputrace/
+*.gputrace
+out/*.profile.jsonl
+out/*.extracted.json
+out/*.gpudebug.stderr

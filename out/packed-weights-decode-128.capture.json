@@ -1,0 +1,54 @@
+{
+  "artifact_kind": "week2-metal-capture",
+  "checkpoint": "packed-weights",
+  "host": {
+    "device": {
+      "architecture": "applegpu_g18g",
+      "device_name": "Apple M6",
+      "max_buffer_length": 9534832640,
+      "max_recommended_working_set_size": 12713115648,
+      "memory_size": 17179869184,
+      "resource_limit": 499000
+    },
+    "machine": "arm64",
+    "platform": "macOS-27.3.1-arm64-arm-64bit-Mach-O"
+  },
+  "model": {
+    "requested": "qwen3-0.6b",
+    "resolved": "Qwen/Qwen3-0.6B-MLX-4bit"
+  },
+  "phase": "decode",
+  "schema_version": 2,
+  "software": {
+    "mlx": "0.32.4",
+    "mlx_lm": "0.32.2",
+    "python": "3.14.10"
+  },
+  "solution": "tiny_llm",
+  "source": {
+    "commit": "863b08e95c699a7a6b14477e228048504d2a3bed",
+    "tracked_dirty": true,
+    "tree": "3fc50016d273cf9d433165cafb6fa479d227bcd7"
+  },
+  "trace_package": {
+    "basename": "packed-weights-decode-128.gputrace",
+    "bytes": 991903828,
+    "files": 716,
+    "manifest_sha256": "20b80c401931977960d3bb38b170d81edeba93170a8278150b43fa6fc3210196"
+  },
+  "workload": {
+    "cache_capacity": 128,
+    "captured_region": "one-synchronized-forward",
+    "checkpoint": "packed-weights",
+    "output_tokens": 1,
+    "phase": "decode",
+    "prefill_logits": "last",
+    "prefix_preparation": "outside-capture-last-row-logits",
+    "prompt_rule": "synthetic-token-ids",
+    "request_bound": 128,
+    "seed": 0,
+    "tokens": 128,
+    "warmup": 1
+  },
+  "workload_id": "7331a56add8aac84c40ce388ff2e2c0cae7d09391805cd88bdc1035013aa6456"
+}
