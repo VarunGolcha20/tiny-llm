@@ -147,6 +147,27 @@ thread `(1, 10)`.
 - **Rule:** guard **every** dimension you index with. With a flat row-major index, an overflow in the inner
   dimension wraps into the next row instead of leaving the buffer.
 
+## Spaced reviews
+
+### Review 1 (30 December 2026, after finishing Day 2): my own Day 2 launch
+
+**Question.** My `eval_gpu` uses `x_size = min(M, 16)` rows and `y_size = min(64, 1024 / x_size)` outputs
+per threadgroup, launched with `dispatch_threadgroups`. For `M = 20`, `K = 1024`: sizes and group counts? Total,
+useful and wasted threads? Why does `M = 10` waste nothing?
+
+**My answer.** x_size 16, y_size 64, 2 × 16 threadgroups; 32 × 16 × 64 threads in total, 20 × 1024 useful.
+For M = 10 "still some waste but a lot less, since only one threadgroup in x". After a follow-up (what is
+`x_size` for M = 10?): x_size is 10 and covers exactly 10 rows, and y divides exactly, so I had miscalculated.
+
+**Review.**
+- ✅ 2 × 16 = 32 threadgroups of 1,024 threads = 32,768 threads; 20,480 useful; **37.5% wasted** (I didn't
+  give the fraction).
+- ❌→✅ M = 10 wastes **nothing**: `min(M, 16)` makes the threadgroup exactly `M` wide whenever `M ≤ 16`, and
+  `1024 / 64` is exact.
+- The rule for my scheme: waste only when `M > 16` and `M % 16 ≠ 0`. The worst case is `M = 17`: 15 of 32 rows
+  idle, about 47%.
+- Level stays 3: part 3 needed a follow-up.
+
 ## Skill level after this lesson
 
 `2 Execution hierarchy & indexing: 2/5 → 3/5`. Level 4 needs a correct unprompted answer in a later spaced

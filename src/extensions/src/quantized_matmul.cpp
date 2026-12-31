@@ -76,9 +76,15 @@ void QuantizedMatmul::eval_gpu(const std::vector<mx::array> &inputs, std::vector
     // Allocate the output buffer
     out.set_data(mx::allocator::malloc(out.nbytes()));
 
+    // Day 3: small row counts (decode) go to the SIMD-group matvec when the binding asks for it.
+    const bool use_matvec = use_simdgroup_ && M <= 8;
+
     // Kernel from quantized_matmul.metal
     auto library = d.get_library("tiny_llm_ext");
-    auto kernel = d.get_kernel("quantized_matmul_vanilla_w4a16_g128", library);
+    // OLD: auto kernel = d.get_kernel("quantized_matmul_vanilla_w4a16_g128", library);
+    // Both kernels take the same buffers 0-7, so the bindings below are shared; only the grid differs.
+    auto kernel = d.get_kernel(use_matvec ? "quantized_matvec_x4_fast_w4a16_g128" : "quantized_matmul_vanilla_w4a16_g128",
+                               library);
 
     auto &compute_encoder = mx::metal::get_command_encoder(s);
     compute_encoder.set_compute_pipeline_state(kernel);
@@ -102,12 +108,23 @@ void QuantizedMatmul::eval_gpu(const std::vector<mx::array> &inputs, std::vector
     // NEW (2-D grid of threadgroups): still one thread per output; x = rows m, y = outputs k.
     // Small threadgroups along K make many threadgroups, so the work spreads over all GPU cores.
     // x is sized from M so that decode (M = 1) does not launch idle row-lanes.
+    if (use_matvec) {
+        // Day 3 matvec: M x ceil(K/8) threadgroups of 64 threads.
+        //   64 threads = 2 SIMD groups of 32 lanes; each SIMD group owns 4 outputs -> 8 outputs per threadgroup.
+        //   grid x = row m (group_id.x), grid y = 8-output tile (group_id.y). Lanes split N inside the kernel.
+        constexpr int outputs_per_threadgroup = 8;
+        constexpr int threads_per_threadgroup = 64;
+        compute_encoder.dispatch_threadgroups(
+            MTL::Size(M, (K + outputs_per_threadgroup - 1) / outputs_per_threadgroup, 1),
+            MTL::Size(threads_per_threadgroup, 1, 1));
+    } else {
     const int x_size = std::min(M, 16);                                          // rows per threadgroup
     const int max_tgp = static_cast<int>(kernel->maxTotalThreadsPerThreadgroup());
     const int y_size = std::max(1, std::min(64, max_tgp / x_size));              // outputs per threadgroup
     compute_encoder.dispatch_threadgroups(
         MTL::Size((M + x_size - 1) / x_size, (K + y_size - 1) / y_size, 1),      // threadgroups (rounded up)
         MTL::Size(x_size, y_size, 1));                                           // threads per threadgroup
+    }
 #else
     throw std::runtime_error("QuantizedMatmul::eval_gpu requires Metal");
 #endif

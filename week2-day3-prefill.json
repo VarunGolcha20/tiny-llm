@@ -1,0 +1,142 @@
+{
+  "schema_version": 3,
+  "profile_kind": "public-operator-replay",
+  "source": {
+    "commit": "fc1c10512f32b266b927e890ba032f4352590384",
+    "tree": "37959dc800a2cb88c025b4848716ec865bd0c8e9",
+    "tracked_dirty": true
+  },
+  "solution": "tiny_llm",
+  "model": "Qwen/Qwen3-0.6B-MLX-4bit",
+  "software": {
+    "mlx": "0.32.4",
+    "mlx_lm": "0.32.2",
+    "python": "3.14.10"
+  },
+  "host": {
+    "machine": "arm64",
+    "platform": "macOS-27.3.1-arm64-arm-64bit-Mach-O",
+    "device": {
+      "device_name": "Apple M6",
+      "max_recommended_working_set_size": 12713115648,
+      "memory_size": 17179869184,
+      "architecture": "applegpu_g18g",
+      "max_buffer_length": 9534832640,
+      "resource_limit": 499000
+    }
+  },
+  "warmup": 4,
+  "iterations": 12,
+  "profiles": [
+    {
+      "schema_version": 3,
+      "profile_kind": "public-operator-replay",
+      "checkpoint": "quantized-matvec",
+      "workload": {
+        "model": "Qwen/Qwen3-0.6B-MLX-4bit",
+        "phase": "prefill",
+        "tokens": 128,
+        "query_length": 128,
+        "position_offset": 0,
+        "request_bound": 128,
+        "prompt_rule": "seed-0-independent-operands-and-zero-token-ids",
+        "fixture_seed": 0,
+        "prefill_logits": "last",
+        "warmup": 4,
+        "iterations": 12,
+        "profile_kind": "public-operator-replay",
+        "adapter_version": 3,
+        "rope_offset_preparation": "once-per-pointwise-sample-inside-timing"
+      },
+      "workload_id": "10d852baf4c24fbdcc61d982a575ac0b72f07a01a6f6a29ead0d2bad7ac4b260",
+      "coverage": {
+        "complete": true
+      },
+      "shape": {
+        "layers": 28,
+        "hidden": 1024,
+        "intermediate": 3072,
+        "heads": 16,
+        "kv_heads": 8,
+        "head_dim": 128,
+        "vocab": 151936,
+        "dtype": "bfloat16"
+      },
+      "effective_features": {
+        "bounded_kv_capacity": false,
+        "quantized_weights": true,
+        "fast_rms_norm": false,
+        "fast_rope": false,
+        "fast_swiglu": false,
+        "simdgroup_matvec": true,
+        "simdgroup_matmul": false,
+        "tiled_prefill_attention": false
+      },
+      "cache": {
+        "before_offset": 0,
+        "after_offset": 128,
+        "capacity": null,
+        "request_bound": 128,
+        "first_update_from_empty": true,
+        "counter_kind": "nominal-python-accounting",
+        "counter_deltas": {
+          "logical_copy_bytes": 0,
+          "physical_growth_copy_bytes": 0,
+          "slice_write_bytes": 14680064,
+          "growth_copy_bytes": 0
+        }
+      },
+      "replay_total_us": 107566.81249949906,
+      "share_denominator": "sum-of-synchronized-public-group-medians",
+      "rope_offset_preparation": "once-per-pointwise-sample-inside-timing",
+      "categories": [
+        {
+          "name": "projections",
+          "median_us": 91711.4584999581,
+          "share": 0.852599945734984
+        },
+        {
+          "name": "attention",
+          "median_us": 3808.0624990470824,
+          "share": 0.03540183454878164
+        },
+        {
+          "name": "normalization, position, and activation",
+          "median_us": 11490.250000861124,
+          "share": 0.10681965686130779
+        },
+        {
+          "name": "KV cache update",
+          "median_us": 557.04149963276,
+          "share": 0.005178562854926598
+        }
+      ],
+      "source": {
+        "commit": "fc1c10512f32b266b927e890ba032f4352590384",
+        "tree": "37959dc800a2cb88c025b4848716ec865bd0c8e9",
+        "tracked_dirty": true
+      },
+      "solution": "tiny_llm",
+      "model": "Qwen/Qwen3-0.6B-MLX-4bit",
+      "software": {
+        "mlx": "0.32.4",
+        "mlx_lm": "0.32.2",
+        "python": "3.14.10"
+      },
+      "host": {
+        "machine": "arm64",
+        "platform": "macOS-27.3.1-arm64-arm-64bit-Mach-O",
+        "device": {
+          "device_name": "Apple M6",
+          "max_recommended_working_set_size": 12713115648,
+          "memory_size": 17179869184,
+          "architecture": "applegpu_g18g",
+          "max_buffer_length": 9534832640,
+          "resource_limit": 499000
+        }
+      },
+      "warmup": 4,
+      "iterations": 12
+    }
+  ]
+}

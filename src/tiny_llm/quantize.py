@@ -1,3 +1,4 @@
+import math
 from typing import Any
 
 import mlx.core as mx
@@ -135,7 +136,11 @@ def quantized_matvec_custom(
     b: mx.array,
     transpose_b: bool = False,
 ) -> mx.array:
-    pass
+    rows = math.prod(a.shape[:-1])
+    if rows > 8:
+        raise ValueError(f"quantized_matvec_custom: expects at most 8 rows, got {rows}")
+    return quantized_matmul(scales, biases, group_size, bits, a, b, transpose_b, use_simdgroup=True)
+
 
 
 def quantized_matmul_vanilla(
@@ -158,8 +163,12 @@ def quantized_linear(
 ) -> mx.array:
     if w.use_mlx_quantized_linear:
         return mlx_quantized_linear(x, w, bias)
+    if math.prod(x.shape[:-1]) <= 8 and w.use_simdgroup_matvec:
+        y = quantized_matvec_custom(w.scales, w.biases, w.group_size, w.bits, x, w.weight,
+                transpose_b=True)                       # weights stored (out, in) like linear: x @ W^T
     # Course path. Day 2: one kernel for every row count (Day 3 adds a small-row branch).
-    y = quantized_matmul(
+    else:
+        y = quantized_matmul(
         w.scales, w.biases, w.group_size, w.bits, x, w.weight,
         transpose_b=True,                       # weights stored (out, in) like linear: x @ W^T
         use_simdgroup=w.use_simdgroup_matmul,   # False today -> the simple kernel
